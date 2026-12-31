@@ -1,7 +1,7 @@
 services:
-  syncthing-tailscale:
+  syncthing-client-tailscale:
     image: tailscale/tailscale:latest
-    container_name: syncthing_tailscale
+    container_name: syncthing_client_tailscale
     restart: unless-stopped
     hostname: ${TS_HOSTNAME}
     cap_add:
@@ -15,7 +15,7 @@ services:
       - TS_USERSPACE=false
       - TS_SERVE_CONFIG=/config/tailscale.json
     volumes:
-      - ${TS_STATE_LOCATION}:/var/lib/tailscale
+      - syncthing-client-ts-state:/var/lib/tailscale
       - ./config:/config
 
   syncthing-client:
@@ -31,7 +31,15 @@ services:
       - PUID=${PUID}
       - PGID=${PGID}
     volumes:
-      - ${SYNC_CONFIG_LOCATION}:/var/syncthing
+      - syncthing-client-config:/var/syncthing
       - ${SYNC_FOLDER_LOCATION_1}:/data1
       # - ${SYNC_FOLDER_LOCATION_2}:/data2
-    network_mode: "service:syncthing-tailscale"
+    network_mode: "service:syncthing-client-tailscale"
+
+volumes:
+  syncthing-client-ts-state:
+    name: syncthing_client_ts_state
+
+  syncthing-client-config:
+    name: syncthing_client_config
+
